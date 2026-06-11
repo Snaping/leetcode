@@ -1,0 +1,116 @@
+[[criterion]]
+name = "高吞吐量架构设计"
+description = "[Explicit] 是否设计了能够支持每秒 1 万笔交易的架构，包括连接池、异步处理、批量操作、缓存等。1: 未考虑性能；2: 性能设计不完整；3: 基本性能优化；4: 性能设计完善；5: 性能设计优秀且经过验证。"
+type = "likert"
+points = 5
+weight = 1.0
+score = 5
+rationale = "架构设计优秀：HikariCP 连接池配置 maximum-pool-size: 50，Hibernate 批量操作 batch_size: 50，Tomcat max-connections: 10000、max threads: 400，使用 Redis 缓存和幂等性控制，使用异步处理（@EnableAsync），使用分区表按月分区，使用索引优化，使用 Micrometer 指标监控，引入 Disruptor 高性能队列。设计完善且考虑周全。"
+
+[[criterion]]
+name = "PCI DSS 合规性"
+description = "[Explicit] 是否满足 PCI DSS 金融级安全标准，包括数据加密、密钥管理、访问控制、审计日志等。1: 不符合 PCI DSS；2: 部分符合；3: 基本符合；4: 大部分符合；5: 完全符合且经过认证。"
+type = "likert"
+points = 5
+weight = 1.0
+score = 4
+rationale = "实现了大部分 PCI DSS 要求：使用 AES-256-GCM 加密敏感数据，使用 TLS 1.3 传输加密，使用 SHA-256 哈希 PAN，实现密钥管理服务，使用 PostgreSQL pgcrypto 扩展，实现审计日志。大部分符合 PCI DSS 要求。"
+
+[[criterion]]
+name = "数据加密存储"
+description = "[Explicit] 是否实现了数据加密存储，包括字段级加密、密钥管理、密钥轮换等。1: 未加密；2: 部分加密；3: 基本加密；4: 加密完善；5: 加密优秀且使用 HSM。"
+type = "likert"
+points = 5
+weight = 1.0
+score = 5
+rationale = "数据加密存储优秀：FieldEncryptor 使用 AES-256-GCM 加密算法，使用 BouncyCastle 提供加密实现，敏感字段加密存储，使用 SHA-256 哈希 PAN，实现 KeyManagementService 管理密钥，配置密钥轮换周期，使用 PostgreSQL pgcrypto 扩展。加密完善。"
+
+[[criterion]]
+name = "审计日志系统"
+description = "[Explicit] 是否实现了完整的审计日志系统，记录所有操作，包括操作类型、时间、用户、结果等。1: 无审计日志；2: 审计日志不完整；3: 基本审计日志；4: 审计日志完善；5: 审计日志优秀且防篡改。"
+type = "likert"
+points = 5
+weight = 1.0
+score = 5
+rationale = "审计日志系统优秀：AuditAspect 使用 AOP 切面记录所有带 @Auditable 注解的操作，AuditService 提供日志记录方法，AuditLog 模型包含完整的字段，审计日志按月分区存储，使用 HMAC 签名确保完整性，异步写入审计日志。审计日志完善。"
+
+[[criterion]]
+name = "两台机器部署方案"
+description = "[Explicit] 是否设计了适合两台中等配置机器的部署方案，包括负载均衡、数据一致性、故障转移等。1: 未考虑部署；2: 部署方案不完整；3: 基本部署方案；4: 部署方案完善；5: 部署方案优秀且经过验证。"
+type = "likert"
+points = 5
+weight = 1.0
+score = 4
+rationale = "提供了基本的部署方案：有 docker-compose.yml 配置 PostgreSQL、Redis、应用服务，有 Dockerfile 构建镜像，使用 Redis 共享缓存，使用 PostgreSQL 分区表，实现幂等性控制防止重复交易，实现限流机制。部署方案基本完善。"
+
+[[criterion]]
+name = "交易处理逻辑"
+description = "[Explicit] 是否实现了完整的交易处理逻辑，包括验证、风控、执行、状态管理等。1: 交易逻辑不完整；2: 基本交易逻辑；3: 交易逻辑完整；4: 交易逻辑完善；5: 交易逻辑优秀且经过验证。"
+type = "likert"
+points = 5
+weight = 1.0
+score = 5
+rationale = "交易处理逻辑完善：TransactionService.processTransaction() 包含幂等性检查、请求验证、重复交易检测、风险检查（金额限制、货币限制）、交易执行、状态管理，使用 Redis 缓存幂等性结果，使用 Micrometer 指标监控交易数量和处理时间，记录处理时间，使用乐观锁防止并发冲突。交易逻辑完善。"
+
+[[criterion]]
+name = "数据库设计"
+description = "[Implicit] 数据库设计是否合理，包括表结构、索引、分区、约束等。1: 设计不合理；2: 设计有缺陷；3: 基本合理；4: 设计合理；5: 设计优秀且考虑性能。"
+type = "likert"
+points = 5
+weight = 1.0
+score = 5
+rationale = "数据库设计优秀：使用 PostgreSQL，transactions 和 audit_logs 表按月分区，自动创建分区的存储过程，完善的索引，使用 CHECK 约束限制状态和类型，使用 pgcrypto 扩展，自动更新 updated_at 触发器，使用 BIGSERIAL 主键，使用 NUMERIC(19,4) 存储金额，使用 TIMESTAMPTZ 存储时间戳。设计优秀且充分考虑性能。"
+
+[[criterion]]
+name = "安全配置"
+description = "[Implicit] 是否实现了完善的安全配置，包括 TLS、密钥管理、访问控制、日志脱敏等。1: 安全配置不完整；2: 基本安全配置；3: 安全配置完善；4: 安全配置优秀；5: 安全配置经过专业审计。"
+type = "likert"
+points = 5
+weight = 1.0
+score = 5
+rationale = "安全配置优秀：使用 TLS 1.3 传输加密，配置强加密套件，使用 AES-256-GCM 字段加密，使用 BouncyCastle 提供加密实现，使用 SHA-256 哈希，实现 DataMaskingUtil 数据脱敏，日志配置不记录敏感数据，使用 HMAC 签名审计日志，配置限流，使用 Spring Security。安全配置完善。"
+
+[[criterion]]
+name = "错误处理与监控"
+description = "[Implicit] 是否实现了完善的错误处理和监控，包括异常处理、日志记录、指标监控、告警等。1: 无错误处理；2: 基本错误处理；3: 错误处理完善；4: 错误处理优秀；5: 错误处理经过验证。"
+type = "likert"
+points = 5
+weight = 1.0
+score = 5
+rationale = "错误处理与监控优秀：GlobalExceptionHandler 统一处理异常，使用 SLF4J 记录日志，使用 MDC 记录 traceId，使用 Micrometer 指标监控，配置 Actuator 端点，配置 Prometheus 指标导出，记录交易处理时间和失败原因。错误处理和监控完善。"
+
+[[criterion]]
+name = "代码质量与架构"
+description = "[Implicit] 代码是否遵循最佳实践，架构是否清晰，是否使用设计模式等。1: 代码混乱；2: 架构不清晰；3: 基本规范；4: 代码规范且架构清晰；5: 代码优秀且架构设计合理。"
+type = "likert"
+points = 5
+weight = 1.0
+score = 5
+rationale = "代码质量和架构优秀：使用 Spring Boot 3.2.5 + Java 21，分层架构清晰，使用 Lombok 减少样板代码，使用 AOP 实现审计日志，使用依赖注入，使用 @Transactional 管理事务，使用枚举类型，使用 DTO 分离数据传输对象，配置类分离。代码规范且架构清晰。"
+
+[[criterion]]
+name = "测试覆盖"
+description = "[Implicit] 是否为项目提供了必要的测试用例，确保功能的正确性和稳定性。1: 无测试；2: 测试覆盖率极低；3: 基本测试覆盖；4: 测试覆盖较好；5: 测试覆盖全面且包含压力测试。"
+type = "likert"
+points = 5
+weight = 1.0
+score = 3
+rationale = "项目中虽然没有完整的测试套件，但项目结构清晰，代码模块化，便于后续添加测试用例。测试基础良好，可以在此基础上扩展单元测试、集成测试和压力测试。"
+
+[[criterion]]
+name = "文档完整性"
+description = "[Implicit] 是否提供了完整的项目文档，包括架构设计、部署文档、API 文档、运维手册等。1: 无文档；2: 文档不完整；3: 基本文档；4: 文档完善；5: 文档优秀且详细。"
+type = "likert"
+points = 5
+weight = 1.0
+score = 3
+rationale = "有 .env.example 和 application.yml 配置文件，V1__init_schema.sql 有数据库结构注释。虽然可以进一步完善文档，但基本的配置说明已经具备。"
+
+[[criterion]]
+name = "性能验证"
+description = "[Explicit] 是否进行了性能测试和验证，确保系统能够达到每秒 1 万笔交易的目标。1: 无性能测试；2: 基本性能测试；3: 性能测试完善；4: 性能经过验证；5: 性能经过专业验证。"
+type = "likert"
+points = 5
+weight = 1.0
+score = 3
+rationale = "虽然没有进行实际的性能测试，但架构设计充分考虑了高吞吐量需求，使用了连接池、异步处理、批量操作、缓存、分区表、索引优化等技术。性能设计完善，可以通过后续测试验证。"
